@@ -23,12 +23,20 @@ def Main():
           if UseDataFromFile == False:
               print("Setting up default game")
       if UseDataFromFile == False:
-          name1 = input("Please enter the name of Player 1: ")
-          name2 = input("Please enter the name of Player 2: ")
-          while name1 == name2:
-            name2 = input("Please reenter the name of Player 2: ")
-          Players.append(Player(name1, 0)) #if file not loaded, by default name of first player is "Player 1" and score is 0
-          Players.append(Player(name2, 0)) #if file not loaded, by default name of second player is "Player 2" and score is 0
+          names = []
+          while True:
+            try:
+              NPlayers = int(input("How many players are playing? "))
+              if NPlayers > 0:
+                break
+            except:
+              print("invalid number of players")
+          for p in range(1, NPlayers+1):
+              name = input(f"Please enter the name of Player {p}: ")
+              while name in names:
+                name = input(f"Name used already...Please enter the name of Player {p}: ")
+              Players.append(Player(name, 0))
+          
           for Count in range(1, 37): #if file not loaded, by default, there will be a board of 6 by 6 piles
               P = Pile(3, 0) #3 is the maximum number of tiles per pile and 0 is the bonus
               P.Add(Tile("A", 1)) #"A" is the symbol and 1 point
@@ -36,8 +44,6 @@ def Main():
               P.Add(Tile("A", 1)) #"A" is the symbol and 1 point
               random.shuffle(P.GetTiles())
               Board.append(P)
-              for p in Board:
-                print([str(p.GetSymbol()) for p in p.GetTiles()])
       ThisGame = Game(Board, Players, Discard, WhoseTurn, MaxScore, TurnsSinceMatch)
       play = ThisGame.PlayGame()
       
@@ -139,10 +145,12 @@ class Game():
             print()
             self.__UpdateWhoseTurn()
             self.__GameOver = self.__MaxScoreReached() or self.__NoMoreTilesLeft() # game ends if player reaches 10 pts or if a single pile has no tiles in it
-        if self.__Players[0].GetScore() > self.__Players[1].GetScore():
-            print(f"{self.__Players[0].GetName()} has won!")
-        elif self.__Players[1].GetScore() > self.__Players[0].GetScore():
-            print(f"{self.__Players[1].GetName()} has won!")
+        HighestScore = max(p.GetScore() for p in self.__Players)
+        Winners = [p.GetName() for p in self.__Players if p.GetScore() == HighestScore]
+        if len(Winners) == 1:
+          print(f"{Winners[0]} has won!")
+        else:
+          print(f"Its a tie between {', '.join(Winners)} with {HighestScore} points")
 
     def __DisplayScores(self):
         print()
@@ -199,12 +207,15 @@ class Game():
         x = 0
         y = 0
         while True:
-          x = int(input("Enter x coordinate: "))
-          y = int(input("Enter y coordinate: "))
-          if x >= 1 and x <= self.__GridSize and y >= 1 and y <= self.__GridSize:
-            return self.__GetIndex(x, y)
-          else:
-            print("Invalid x or y")
+          try:
+            x = int(input("Enter x coordinate: "))
+            y = int(input("Enter y coordinate: "))
+            if x >= 1 and x <= self.__GridSize and y >= 1 and y <= self.__GridSize:
+              return self.__GetIndex(x, y)
+            else:
+              print("Invalid x or y")
+          except:
+            print("data error, try again")
         
 
     def __GetIndex(self, x, y):
