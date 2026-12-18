@@ -27,7 +27,7 @@ def Main():
           while True:
             try:
               NPlayers = int(input("How many players are playing? "))
-              if NPlayers > 0:
+              if NPlayers > 1:
                 break
             except:
               print("invalid number of players")
@@ -195,11 +195,22 @@ class Game():
         if len(self.__Discard) == 0:
             print("Empty")
         else:
-            print(self.__Discard[0].GetSymbol(), end="")
-            Count = 1
-            while Count < len(self.__Discard):
-                print(f", {self.__Discard[Count].GetSymbol()}", end="") #only displays the symbol of the tiles that were discarded
-                Count += 1
+            discardOption = int(input("Press 1 for default display and 2 for RLE display: "))
+            if discardOption == 1:
+              print(self.__Discard[0].GetSymbol(), end="")
+              Count = 1
+              while Count < len(self.__Discard):
+                  print(f", {self.__Discard[Count].GetSymbol()}", end="") #only displays the symbol of the tiles that were discarded
+                  Count += 1
+            elif discardOption == 2:
+              symbols = {}
+              for i in range(0, len(self.__Discard)):
+                s = self.__Discard[i].GetSymbol()
+                if s not in symbols:
+                  symbols[s] = 1
+                else:
+                  symbols[s] += 1
+              print(", ".join(f"{val},{key}" for key, val in symbols.items()), end="")
         print()
         print()
 
