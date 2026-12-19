@@ -136,6 +136,14 @@ class Game():
                     ScoreIncrease += Tile1.GetPoints() + Tile2.GetPoints() #player gets points from both tiles
                     self.__Players[self.__WhoseTurn].ChangeScore(ScoreIncrease)
                     print(f"{self.__Players[self.__WhoseTurn].GetName()}, you had two matching {Tile1.GetSymbol()} tiles; your score has increased by {ScoreIncrease}")
+                    if self.__Board[Pile1].Empty():
+                      Bonus = self.__Board[Pile1].GetBonus()
+                      self.__Players[self.__WhoseTurn].ChangeScore(Bonus)
+                      print(f"You emptied a pile and got a bonus of {Bonus}")
+                    if self.__Board[Pile2].Empty():
+                      Bonus = self.__Board[Pile2].GetBonus()
+                      self.__Players[self.__WhoseTurn].ChangeScore(Bonus)
+                      print(f"You emptied a pile and got a bonus of {Bonus}")
                 else:
                     print("You did not find a matching pair.")
                     print(f"The first pile you chose had a {self.__Board[Pile1].GetSymbolOfTopTile()}")
@@ -304,6 +312,9 @@ class Pile(): #Each pile (square) contains tiles. Max is the maximum number of t
 
     def GetNumberOfTiles(self):
         return len(self._Tiles)
+
+    def GetBonus(self):
+      return self._Bonus
 
 if __name__ == "__main__":
     Main()
