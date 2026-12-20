@@ -23,6 +23,16 @@ def Main():
           if UseDataFromFile == False:
               print("Setting up default game")
       if UseDataFromFile == False:
+          while True:
+            try:
+              boardWidth = int(input("Enter length of rect board width 3-10: "))
+              boardHeight = int(input("Enter height of rect board width 3-10: "))
+              if 3 <= boardWidth <= 10 and 3 <= boardHeight <= 10:
+                break
+              else:
+                print("3 to 10 length/height only...")
+            except ValueError:
+              print("error in board size try again integer...")
           names = []
           while True:
             try:
@@ -37,14 +47,14 @@ def Main():
                 name = input(f"Name used already...Please enter the name of Player {p}: ")
               Players.append(Player(name, 0))
           
-          for Count in range(1, 37): #if file not loaded, by default, there will be a board of 6 by 6 piles
+          for Count in range(1, boardWidth * boardHeight + 1): #if file not loaded, by default, there will be a board of 6 by 6 piles
               P = Pile(3, 0) #3 is the maximum number of tiles per pile and 0 is the bonus
               P.Add(Tile("A", 1)) #"A" is the symbol and 1 point
               P.Add(Tile("B", 2)) #"B" is the symbol and 2 points
               P.Add(Tile("A", 1)) #"A" is the symbol and 1 point
               random.shuffle(P.GetTiles())
               Board.append(P)
-      ThisGame = Game(Board, Players, Discard, WhoseTurn, MaxScore, TurnsSinceMatch)
+      ThisGame = Game(Board, Players, Discard, WhoseTurn, MaxScore, TurnsSinceMatch, boardWidth, boardHeight)
       play = ThisGame.PlayGame()
       
       if play == False:
@@ -94,7 +104,7 @@ def LoadGame(FileName):
     return True, Board, Players, Discard, MaxScore, WhoseTurn, TurnsSinceMatch
 
 class Game():
-    def __init__(self, B, P, D, WT, MS, TSM):
+    def __init__(self, B, P, D, WT, MS, TSM, GW, GH):
         self.__Board = B
         self.__Players = P
         self.__Discard = D
@@ -102,7 +112,10 @@ class Game():
         self.__MaxScore = MS
         self.__TurnsSinceMatch = TSM
         self.__GameOver = False
-        self.__GridSize = int(math.sqrt(len(self.__Board)))
+        #self.__GridSize = int(math.sqrt(len(self.__Board)))
+        self.__GridWidth = GW
+        self.__GridHeight = GH
+      
 
     def PlayGame(self):
         while self.__GameOver == False:
@@ -182,17 +195,17 @@ class Game():
         return Choice.upper()
 
     def __DisplayBoard(self):
-        for y in range (self.__GridSize, 0, -1):
+        for y in range (self.__GridHeight, 0, -1):
             print(f"{y}|", end="")
-            for x in range(1, self.__GridSize + 1):
+            for x in range(1, self.__GridWidth + 1):
                 print(self.__Board[self.__GetIndex(x, y)].GetNumberOfTiles(), end="")
             print()
         print("  ", end="")
-        for x in range(1, self.__GridSize + 1):
+        for x in range(1, self.__GridWidth + 1):
             print("-", end="")
         print()
         print("  ", end="")
-        for x in range (1, self.__GridSize + 1):
+        for x in range (1, self.__GridWidth + 1):
             print(x, end="")
         print()
 
@@ -229,7 +242,7 @@ class Game():
           try:
             x = int(input("Enter x coordinate: "))
             y = int(input("Enter y coordinate: "))
-            if x >= 1 and x <= self.__GridSize and y >= 1 and y <= self.__GridSize:
+            if x >= 1 and x <= self.__GridWidth and y >= 1 and y <= self.__GridHeight:
               return self.__GetIndex(x, y)
             else:
               print("Invalid x or y")
@@ -238,7 +251,7 @@ class Game():
         
 
     def __GetIndex(self, x, y):
-        return x - 1 + ((y - 1) * self.__GridSize)
+        return x - 1 + ((y - 1) * self.__GridWidth)
 
     def __UpdateWhoseTurn(self):
         self.__WhoseTurn = (self.__WhoseTurn + 1) % len(self.__Players)
